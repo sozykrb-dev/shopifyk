@@ -76,18 +76,17 @@ export default function HomePage() {
 
         <div className="container hero-inner">
           <div className="hero-copy">
-            <span className="hero-eyebrow">
-              <StarIcon size={13} filled /> ماريمة — مول الشنط أونلاين
-            </span>
             <h1 className="hero-title">
               أكبر تجمع لمتاجر
               <span>الشنط في مصر</span>
             </h1>
             <p className="hero-sub">كل الماركات .. كل الستايلات .. في مكان واحد</p>
-            <Link href="/category/women" className="hero-cta">
-              <ArrowLeft size={19} />
-              تسوق الآن
-            </Link>
+            <div className="hero-cta-wrap">
+              <Link href="/category/women" className="hero-cta">
+                <ArrowLeft size={19} />
+                تسوق الآن
+              </Link>
+            </div>
           </div>
         </div>
       </section>

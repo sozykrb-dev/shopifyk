@@ -37,7 +37,7 @@
   --shadow: 0 18px 44px rgba(17, 8, 12, 0.32);
   --shadow-l: 0 30px 70px rgba(12, 5, 9, 0.42);
 
-  --container: 1460px;
+  --container: 1500px;
   --header-h: 132px;
   --announce-h: 40px;
 
@@ -293,7 +293,7 @@ svg {
   align-items: flex-end;
   gap: 2px;
   font-family: var(--font-logo);
-  font-size: 34px;
+  font-size: 39px;
   font-weight: 500;
   letter-spacing: 0.22em;
   padding-inline-start: 0.22em;
@@ -338,7 +338,7 @@ svg {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
   overflow-x: auto;
@@ -354,9 +354,9 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 18px;
+  padding: 11px 23px;
   border-radius: 999px;
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.86);
   white-space: nowrap;
@@ -389,8 +389,8 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   color: #f6e9ec;
   transition: background 0.2s, transform 0.2s;
@@ -404,9 +404,9 @@ svg {
   position: absolute;
   top: 2px;
   inset-inline-end: 2px;
-  min-width: 18px;
-  height: 18px;
-  padding-inline: 5px;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
   border-radius: 999px;
   background: var(--rose-400);
   color: #2a1d22;
@@ -457,15 +457,20 @@ svg {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  min-height: 548px;
-  padding-block: 70px 96px;
+  min-height: 490px;
+  padding-block: 52px 92px;
 }
 
 .hero-copy {
-  max-width: 560px;
+  max-width: 600px;
   margin-inline-start: 0;
-  text-align: center;
+  text-align: start;
   padding-inline: 10px;
+}
+
+.hero-cta-wrap {
+  text-align: center;
+  margin-top: 30px;
 }
 
 .hero-eyebrow {
@@ -512,7 +517,6 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-top: 30px;
   padding: 14px 34px;
   border-radius: 999px;
   background: linear-gradient(120deg, #d58ea0, #b56a80 60%, #a25a70);
@@ -579,7 +583,7 @@ svg {
 /* ===================== sections ===================== */
 
 .section {
-  padding-block: 54px;
+  padding-block: 46px;
 }
 
 .section.tight {
@@ -676,6 +680,8 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 14px;
+  padding: 10px 10px 46px;
   transition: transform 0.6s ease;
 }
 

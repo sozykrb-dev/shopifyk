@@ -52,10 +52,11 @@ function Dropdown({ label, icon, children, align = "start" }) {
         className="header-link"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-label={label || "حسابي"}
       >
         {icon}
         {label}
-        <ChevronDown size={13} />
+        {label ? <ChevronDown size={13} /> : null}
       </button>
       {open && (
         <div
@@ -132,7 +133,7 @@ export default function Header() {
       <div className="container">
         <div className="header-top">
           <div className="header-links">
-            <Dropdown label="حسابي" icon={<UserIcon size={17} />} align="start">
+            <Dropdown label="" icon={<UserIcon size={19} />} align="start">
               <Link href="/track" style={menuItem(false)}>
                 تتبع طلباتي
               </Link>
@@ -143,7 +144,6 @@ export default function Header() {
                 الدعم والمساعدة
               </Link>
             </Dropdown>
-            <span className="sep" />
             <Link href="/help">
               <HelpIcon size={17} />
               مساعدة
