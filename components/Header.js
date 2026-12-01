@@ -104,19 +104,11 @@ export default function Header() {
     setMenuOpen,
     menuOpen,
   } = useShop();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
+    <>
     <header className="site-header">
       <div className="announce">
         <div className="container announce-inner">
@@ -237,6 +229,8 @@ export default function Header() {
         </div>
       </div>
 
+      </header>
+
       {menuOpen && (
         <>
           <div className="overlay" onClick={() => setMenuOpen(false)} />
@@ -261,13 +255,30 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 4 }}>
-              {CATEGORIES.map((c) => (
+            <div
+              style={{
+                marginTop: 16,
+                paddingTop: 14,
+                borderTop: "1px solid rgba(255,255,255,.08)",
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 8,
+              }}
+            >
+              {CATEGORIES.filter(
+                (c) => !["women", "men", "travel", "evening"].includes(c.slug)
+              ).map((c) => (
                 <Link
                   key={c.slug}
                   href={`/category/${c.slug}`}
                   onClick={() => setMenuOpen(false)}
-                  style={{ fontSize: 13.5, opacity: 0.8, borderBottom: 0, padding: "9px 6px", justifyContent: "flex-start" }}
+                  style={{
+                    border: "1px solid rgba(255,255,255,.14)",
+                    borderRadius: 999,
+                    padding: "7px 14px",
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                  }}
                 >
                   {c.name}
                 </Link>
@@ -289,6 +300,6 @@ export default function Header() {
           </div>
         </>
       )}
-    </header>
+    </>
   );
 }

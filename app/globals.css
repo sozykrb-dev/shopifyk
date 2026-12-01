@@ -68,6 +68,7 @@ body {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 160px;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -79,7 +80,7 @@ body {
   font-size: 15px;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5 {
@@ -1769,7 +1770,7 @@ svg {
   color: var(--text);
   padding: 22px 18px;
   overflow-y: auto;
-  animation: slide-in 0.3s ease;
+  animation: fade-in 0.22s ease;
   border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -2055,6 +2056,13 @@ svg {
   .price-now {
     font-size: 14.5px;
   }
+  .price-off {
+    display: none;
+  }
+  .pc-price {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
   .feature-grid {
     grid-template-columns: 1fr;
   }
@@ -2079,5 +2087,18 @@ svg {
     top: -10px;
     width: 26px;
     height: 16px;
+  }
+}
+
+/* touch devices: always expose the add-to-cart shortcut */
+@media (hover: none), (max-width: 860px) {
+  .pc-add {
+    opacity: 1;
+    transform: none;
+    inset-inline: 8px;
+    bottom: 8px;
+    padding: 8px;
+    font-size: 12px;
+    border-radius: 10px;
   }
 }
