@@ -77,7 +77,7 @@ export default function HomePage() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <h1 className="hero-title">
-              أكبر تجمع لمتاجر
+              أكبر تجمع لمتاجر{" "}
               <span>الشنط في مصر</span>
             </h1>
             <p className="hero-sub">كل الماركات .. كل الستايلات .. في مكان واحد</p>
