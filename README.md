@@ -190,6 +190,19 @@ ADMIN_PASSWORD=كلمة-سر-قوية ADMIN_SECRET=نص-عشوائي-طويل np
 - اللوحة بتقولك فوق على الشمال أنت متصل بأنهي backend: «متصل بـ Supabase» أو
   «التخزين: ملف محلي».
 
+```bash
+npm run db:check
+# ✓ maryma_products: 17 صف … ✓ storage bucket "maryma"
+```
+
+### النشر على Vercel
+
+1. ضيف المتغيرات `SUPABASE_URL` و`SUPABASE_SERVICE_ROLE_KEY` (و`SUPABASE_BUCKET`
+   اختياري) في Environment Variables للإنتاج والمعاينة.
+2. أول ريكوست بيعمل seed تلقائي للكتالوج من `lib/data.js`.
+3. افتحي `/admin` وضيفي منتج — هيتكتب في `maryma_products` على طول، والصورة في
+   bucket `maryma`، وتأكدي من كده بـ `npm run db:check` أو من Supabase Table Editor.
+
 ### واجهات الـ API
 
 | الراوت | الوظيفة |
