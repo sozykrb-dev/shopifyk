@@ -4,6 +4,10 @@ import { afterEach, beforeEach, vi } from "vitest";
 
 const hasDom = typeof window !== "undefined";
 
+// unit tests always run against the JSON file backend, never Supabase
+process.env.SUPABASE_URL = "";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "";
+
 // jsdom does not implement these, and the shop provider touches them on mount
 beforeEach(() => {
   if (!hasDom) return;

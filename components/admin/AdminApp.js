@@ -146,9 +146,22 @@ export default function AdminApp() {
             <button type="button" className="adm-btn sm ghost" onClick={logout}>
               خروج
             </button>
+            {data.storage && (
+              <span
+                style={{
+                  color:
+                    data.storage.backend === "supabase" ? "#9fd8a8" : "#a99a9f",
+                  fontSize: 11,
+                }}
+              >
+                {data.storage.backend === "supabase"
+                  ? "متصل بـ Supabase"
+                  : "التخزين: ملف محلي (data/db.json)"}
+              </span>
+            )}
             {data.storage && !data.storage.writable && (
               <span style={{ color: "#f0c98a", fontSize: 11 }}>
-                ⚠ التخزين للقراءة فقط على الاستضافة دي — التعديلات مؤقتة
+                التحذير: التخزين للقراءة فقط — التعديلات مؤقتة
               </span>
             )}
           </div>

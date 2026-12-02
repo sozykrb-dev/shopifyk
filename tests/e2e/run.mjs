@@ -37,6 +37,9 @@ const E2E_DB = path.join(process.cwd(), "data", "db.e2e.json");
 const SERVER_ENV = {
   MARYMA_DB_PATH: E2E_DB,
   ADMIN_PASSWORD,
+  // never touch the live Supabase project from the test run
+  SUPABASE_URL: "",
+  SUPABASE_SERVICE_ROLE_KEY: "",
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

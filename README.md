@@ -23,7 +23,7 @@ npm start        # تشغيل نسخة الإنتاج
 
 ## الاختبارات ✅
 
-المشروع فيه سويت اختبارات كاملة شغالة (92 اختبار وحدة + 15 اختبار E2E في متصفح حقيقي):
+المشروع فيه سويت اختبارات كاملة شغالة (98 اختبار وحدة + 15 اختبار E2E في متصفح حقيقي):
 
 ```bash
 npm test            # اختبارات الوحدة والمكوّنات (Vitest + jsdom) — ثوانٍ
@@ -35,7 +35,7 @@ npm run test:all    # الاتنين ورا بعض (ده اللي بيتشغّل
 
 | الأمر | بيعمل إيه |
 | --- | --- |
-| `npm test` | 92 اختبار: المنطق، الكتالوج، قاعدة البيانات، المكوّنات، السلة، الدفع |
+| `npm test` | 98 اختبار: المنطق، الكتالوج، قاعدة البيانات، المكوّنات، السلة، الدفع |
 | `npm run test:coverage` | نفس الحاجة + تقرير تغطية في `coverage/` (HTML) |
 | `npm run test:e2e` | 15 رحلة حقيقية في Chromium (متجر + لوحة تحكم) على build production |
 | `npm run test:all` | الوحدة ثم الـ E2E — الأمر الوحيد اللي محتاج يعدّي 100% |
@@ -164,17 +164,31 @@ CHROMIUM_LIBS=/path/to/libs npm run test:e2e            # لو ناقص مكتب
 ADMIN_PASSWORD=كلمة-سر-قوية ADMIN_SECRET=نص-عشوائي-طويل npm run dev
 ```
 
-### البيانات بتتخزن فين؟
+### البيانات بتتخزن فين؟ (Supabase)
 
-- كل حاجة (منتجات، ماركات، فئات، إعدادات، طلبات) في **`data/db.json`** — بيتولّد
-  أول مرة من `lib/data.js` وبيتحدّث فورًا (atomic write) مع كل تعديل.
-- **المتجر بيقرأ من نفس الملف** (`lib/store.js`)، فالإضافة بتظهر على الموقع
-  مباشرة من غير build.
-- الصور المرفوعة بتتحفظ في `public/uploads/`.
-- اختياري: `MARYMA_DB_PATH` لتحديد مسار ملف تاني.
-- على استضافة الملفات فيها **للقراءة فقط** (زي Vercel serverless) لوحة التحكم
-  بتشتغل بس التعديلات مؤقتة، واللوحة بتحذّرك. لو هتنشر على Vercel اربط
-  Supabase/Postgres بدل الملف (`lib/store.js` هو نقطة التبديل الوحيدة).
+التخزين بقى على **Supabase** (Postgres + Storage) عن طريق `lib/persistence.js`:
+
+| المتغير | القيمة |
+| --- | --- |
+| `SUPABASE_URL` | `https://ncgqpueashnqmljhchym.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | مفتاح `service_role` من Supabase → Settings → API |
+| `SUPABASE_BUCKET` | `maryma` (اختياري) |
+
+أول ما المتغيرين دول يتحطّوا، المتجر بيقرأ ويكتب من الجداول دي بدل أي ملف:
+
+- `maryma_products` · `maryma_brands` · `maryma_categories` · `maryma_orders` · `maryma_settings`
+- كل صف فيه الأعمدة المفيدة للفلترة (`price`, `stock`, `status`, `brand_slug`…) + عمود
+  `data` (jsonb) فيه الكائن كامل زي ما الواجهة بتستخدمه.
+- الصور المرفوعة من اللوحة بتتحفظ في bucket عمومي اسمه `maryma` وترجع URL كامل.
+- الجداول **RLS مقفولة**: مفيش policies لـ anon، والـ الوصول كله من السيرفر بالمفتاح
+  السري — المتصفح عمره ما بيكلم الجداول دي.
+- أول تشغيل على مشروع فاضي بيعمل seed تلقائي من `lib/data.js` (منتجات + ماركات +
+  فئات + إعدادات). الجداول موجودة في `supabase/schema.sql` لو حبيت تعيد إنشاءها.
+- **من غير** المتغيرين (زي التشغيل المحلي هنا) بيرجع لملف `data/db.json` —
+  نفس السلوك القديم، وكل الاختبارات شغالة على الملف ده (`tests/setup.js` و
+  `tests/e2e/run.mjs` بيقفلوا Supabase عشان مايلمسوش البيانات الحقيقية).
+- اللوحة بتقولك فوق على الشمال أنت متصل بأنهي backend: «متصل بـ Supabase» أو
+  «التخزين: ملف محلي».
 
 ### واجهات الـ API
 
@@ -187,7 +201,7 @@ ADMIN_PASSWORD=كلمة-سر-قوية ADMIN_SECRET=نص-عشوائي-طويل np
 | `POST/PATCH/DELETE /api/admin/categories[/slug]` | إدارة الفئات |
 | `PATCH /api/admin/orders/[number]` | تغيير حالة الطلب |
 | `PATCH /api/admin/settings` | الشحن والكوبونات والشريط |
-| `POST /api/admin/upload` | رفع صورة (base64 → `public/uploads`) |
+| `POST /api/admin/upload` | رفع صورة (base64 → Supabase Storage أو `public/uploads`) |
 | `POST /api/orders` · `GET /api/orders/[number]` | إنشاء طلب من المتجر وتتبعه |
 
 كل راوتس `/api/admin/*` محمية بالكوكي (401 لو مش مسجّلة)، و`/admin` مش في
@@ -220,9 +234,10 @@ components/admin/      # Dashboard, ProductsPanel, OrdersPanel, Brands, Categori
 api/
   admin/               # session, data, products, brands, categories, orders, settings, upload
   orders/              # إنشاء طلب + تتبع رقم الطلب
-data/db.json           # قاعدة البيانات (JSON) — بتتولد من lib/data.js
 lib/
+  persistence.js       # Supabase (Postgres + Storage) أو ملف JSON محلي
   store.js             # قراءة/كتابة الكتالوج والطلبات + التحقق
+supabase/schema.sql    # جداول Supabase + bucket الصور
   admin-auth.js        # جلسة الأدمن (HMAC + cookie)
 tests/
   setup.js           # إعداد jsdom (localStorage, matchMedia, IntersectionObserver)
@@ -245,8 +260,8 @@ vitest.config.mjs    # إعداد Vitest (jsdom + دعم JSX داخل ملفات
 
 - الدفع ده **محاكاة** (Mock): مفيش بوابة دفع حقيقية متوصلة. لو هتركّب دفع حقيقي
   (Paymob / Fawry / Stripe) هتحتاج تربط API في صفحة `/checkout`.
-- الطلبات بتتحفظ في `data/db.json` (وبتظهر في لوحة التحكم) وكمان نسخة محلية في
-  `localStorage` عشان التتبع يشتغل حتى لو النت قطع. للتخزين المركزي على استضافة
-  serverless اربط Supabase/Postgres في `lib/store.js`.
+- الطلبات بتتحفظ في قاعدة البيانات (Supabase في الإنتاج، `data/db.json` محليًا)
+  وبتظهر في لوحة التحكم، وكمان نسخة في `localStorage` عشان تتبع الطلب يشتغل
+  حتى لو النت قطع.
 - الصور مولّدة بالذكاء الاصطناعي (ونسخ الألوان متولّدة من نفس الصور) وبتاعة
   الديمو — استبدلها بصور المنتجات الحقيقية قبل الإطلاق.
