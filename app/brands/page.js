@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BRANDS, brandColor, productsByBrand } from "@/lib/data";
+import { getCatalog, productsInBrand } from "@/lib/store";
+import { brandColorIn } from "@/lib/data";
 import { StarIcon, ArrowLeft, CheckIcon } from "@/components/Icons";
 
 export const metadata = {
@@ -7,7 +8,10 @@ export const metadata = {
   description: "كل متاجر الشنط الموثقة على ماريمة — براندات مصرية مختارة بعناية.",
 };
 
-export default function BrandsPage() {
+export default async function BrandsPage() {
+  const { products, brands } = await getCatalog();
+  const brandColor = (slug) => brandColorIn(brands, slug);
+
   return (
     <div className="page">
       <div className="container">
@@ -21,14 +25,14 @@ export default function BrandsPage() {
           <div>
             <h1>جميع المتاجر</h1>
             <p className="sub">
-              {BRANDS.length} متجر موثق — كل واحد اتختار بعد مراجعة الجودة والتقييمات
+              {brands.length} متجر موثق — كل واحد اتختار بعد مراجعة الجودة والتقييمات
             </p>
           </div>
         </div>
 
         <div className="brand-page-grid">
-          {BRANDS.map((b) => {
-            const count = productsByBrand(b.slug).length;
+          {brands.map((b) => {
+            const count = productsInBrand(products, b.slug).length;
             return (
               <Link key={b.slug} href={`/brand/${b.slug}`} className="brand-page-card">
                 <div className="head">

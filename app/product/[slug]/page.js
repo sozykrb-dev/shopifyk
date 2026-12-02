@@ -1,18 +1,14 @@
 import { notFound } from "next/navigation";
-import { PRODUCTS, getProduct, relatedProducts } from "@/lib/data";
+import { getCatalog, relatedTo } from "@/lib/store";
 import ProductDetail from "@/components/ProductDetail";
 import ProductCard from "@/components/ProductCard";
 import { StarIcon } from "@/components/Icons";
 import JsonLd from "@/components/JsonLd";
-import { getBrand } from "@/lib/data";
-
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const { products } = await getCatalog();
+  const product = products.find((p) => p.slug === slug);
   if (!product) return { title: "المنتج غير موجود" };
   return {
     title: product.name,
@@ -44,12 +40,13 @@ const REVIEWERS = [
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const { products, brands } = await getCatalog();
+
+  const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
 
-  const related = relatedProducts(product, 4);
-
-  const brand = getBrand(product.brand);
+  const related = relatedTo(products, product, 4);
+  const brand = brands.find((b) => b.slug === product.brand);
 
   const schema = {
     "@context": "https://schema.org",

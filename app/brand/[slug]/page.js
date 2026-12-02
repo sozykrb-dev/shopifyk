@@ -1,33 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  BRANDS,
-  getBrand,
-  productsByBrand,
-  brandColor,
-  STORES,
-} from "@/lib/data";
+import { getCatalog, productsInBrand } from "@/lib/store";
+import { brandColorIn } from "@/lib/data";
 import Listing from "@/components/Listing";
 import { StarIcon, CheckIcon, LocationIcon, ClockIcon, PhoneIcon } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return BRANDS.map((b) => ({ slug: b.slug }));
-}
-
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const brand = getBrand(slug);
+  const { brands } = await getCatalog();
+  const brand = brands.find((b) => b.slug === slug);
   if (!brand) return { title: "المتجر غير موجود" };
   return { title: brand.name, description: brand.bio };
 }
 
 export default async function BrandPage({ params }) {
   const { slug } = await params;
-  const brand = getBrand(slug);
+  const { products: allProducts, brands, stores } = await getCatalog();
+  const brand = brands.find((b) => b.slug === slug);
   if (!brand) notFound();
 
-  const products = productsByBrand(slug);
-  const store = STORES.find((s) => s.brand === slug);
+  const products = productsInBrand(allProducts, slug);
+  const store = stores.find((s) => s.brand === slug);
+  const brandColor = (value) => brandColorIn(brands, value);
 
   return (
     <div className="page">

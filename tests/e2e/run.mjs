@@ -22,12 +22,22 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { rmSync } from "node:fs";
+import path from "node:path";
 import process from "node:process";
 import puppeteer from "puppeteer-core";
 import chromium from "@sparticuz/chromium";
 
 const PORT = Number(process.env.E2E_PORT || 4321);
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "maryma2026";
+
+// the suite gets its own database file so it never touches data/db.json
+const E2E_DB = path.join(process.cwd(), "data", "db.e2e.json");
+const SERVER_ENV = {
+  MARYMA_DB_PATH: E2E_DB,
+  ADMIN_PASSWORD,
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------ server */
@@ -84,16 +94,18 @@ async function ensureServer() {
     console.log(`• starting next dev on port ${PORT}`);
     server = spawn("npx", ["next", "dev", "-p", String(PORT)], {
       cwd: process.cwd(),
-      env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+      env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", ...SERVER_ENV },
       stdio: ["ignore", "pipe", "pipe"],
       detached: true,
     });
     server.stdout.on("data", (c) => buildLog.push(c.toString()));
     server.stderr.on("data", (c) => buildLog.push(c.toString()));
   } else {
-    console.log(`• building for production (distDir=${DIST_DIR})`);
+    rmSync(E2E_DB, { force: true });
+  console.log(`• building for production (distDir=${DIST_DIR})`);
     const code = await runProcess("npx", ["next", "build"], {
       NEXT_DIST_DIR: DIST_DIR,
+      ...SERVER_ENV,
     });
     if (code !== 0) {
       console.error("build failed:\n" + buildLog.join(""));
@@ -106,6 +118,7 @@ async function ensureServer() {
         ...process.env,
         NEXT_TELEMETRY_DISABLED: "1",
         NEXT_DIST_DIR: DIST_DIR,
+        ...SERVER_ENV,
       },
       stdio: ["ignore", "pipe", "pipe"],
       detached: true,
@@ -520,6 +533,190 @@ spec("صفحة 404 بالتصميم", async (browser) => {
   await page.waitForSelector("h1, h2");
   const body = await page.evaluate(() => document.body.innerText);
   assert.match(body, /404|مش موجودة|مش لاقيين/);
+  await closePage(page);
+});
+
+/* -------------------------------------------------------------- admin area */
+
+async function adminLogin(page) {
+  await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('input[type="password"]', { timeout: 20000 });
+  await page.type('input[type="password"]', ADMIN_PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector(".adm-tabs", { timeout: 20000 });
+  await sleep(400);
+}
+
+spec("لوحة التحكم محمية بكلمة سر", async (browser) => {
+  const page = await open(browser, "/admin");
+  await page.waitForSelector('input[type="password"]', { timeout: 20000 });
+  assert.equal(await count(page, ".adm-tabs"), 0, "dashboard is hidden");
+
+  await page.type('input[type="password"]', "wrong-password");
+  await page.click('button[type="submit"]');
+  await page.waitForSelector(".adm-error", { timeout: 10000 });
+  assert.match(await text(page, ".adm-error"), /غلط/);
+  assert.equal(await count(page, ".adm-tabs"), 0, "still locked");
+
+  const guest = await fetch(BASE + "/api/admin/data");
+  assert.equal(guest.status, 401, "admin api is protected");
+  await closePage(page);
+});
+
+spec("إضافة منتج من اللوحة يظهر في المتجر", async (browser) => {
+  const page = await open(browser, "/admin");
+  await page.waitForSelector('input[type="password"]', { timeout: 20000 });
+  await page.type('input[type="password"]', ADMIN_PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector(".adm-tabs", { timeout: 20000 });
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-tab")]
+      .find((tab) => tab.textContent.includes("المنتجات"))
+      .click()
+  );
+  await page.waitForSelector(".adm-table tbody tr");
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent.includes("منتج جديد"))
+      .click()
+  );
+  await page.waitForSelector("#product-form");
+
+  const name = "E2E Test Bag";
+  await page.type('#product-form input[placeholder*="باجيت"]', name);
+  await page.type('#product-form input[placeholder="2450"]', "1234");
+  await page.type('#product-form input[placeholder="3100"]', "1600");
+  await page.type(
+    '#product-form input[placeholder="/images/p-burgundy.jpg"]',
+    "/images/p-burgundy.jpg"
+  );
+  await page.type(
+    "#product-form textarea",
+    "منتج اختبار بيتضاف ويتشال من الـ E2E"
+  );
+
+  await page.click('button[type="submit"][form="product-form"]');
+  await page.waitForSelector(".adm-toast", { timeout: 20000 });
+  await page.waitForFunction(
+    (wanted) =>
+      [...document.querySelectorAll(".adm-table tbody tr")].some((row) =>
+        row.textContent.includes(wanted)
+      ),
+    { timeout: 15000 },
+    name
+  );
+
+  // the storefront picks it up immediately
+  const shop = await open(browser, "/product/e2e-test-bag");
+  await shop.waitForSelector(".pdp-title");
+  assert.equal(await text(shop, ".pdp-title"), name);
+  await closePage(shop);
+
+  // …and deleting it removes the page again
+  const row = await page.evaluateHandle((wanted) =>
+    [...document.querySelectorAll(".adm-table tbody tr")].find((tr) =>
+      tr.textContent.includes(wanted)
+    ), name);
+  const deleteButton = await row.asElement().$("button.danger");
+  await deleteButton.click();
+  await page.waitForSelector(".adm-modal");
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-modal button")]
+      .find((button) => button.textContent.includes("أيوه"))
+      .click()
+  );
+  await page.waitForFunction(
+    (wanted) =>
+      ![...document.querySelectorAll(".adm-table tbody tr")].some((row) =>
+        row.textContent.includes(wanted)
+      ),
+    { timeout: 15000 },
+    name
+  );
+
+  const gone = await fetch(BASE + "/product/e2e-test-bag");
+  assert.equal(gone.status, 404, "product page is removed");
+  await closePage(page);
+});
+
+spec("طلبات المتجر بتوصل للوحة التحكم وبنتغير حالتها", async (browser) => {
+  const page = await open(browser, "/admin");
+  await page.waitForSelector('input[type="password"]', { timeout: 20000 });
+  await page.type('input[type="password"]', ADMIN_PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector(".adm-tabs", { timeout: 20000 });
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-tab")]
+      .find((tab) => tab.textContent.includes("الطلبات"))
+      .click()
+  );
+  await page.waitForSelector(".adm-table tbody tr");
+
+  const numbers = await page.$$eval(".adm-table tbody tr td:first-child strong", (els) =>
+    els.map((el) => el.textContent.trim())
+  );
+  assert.ok(numbers.length >= 1, "at least one order arrived from checkout");
+  assert.match(numbers[0], /^MRY-\d{6}$/);
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-table tbody tr button")]
+      .find((button) => button.textContent.includes("تفاصيل"))
+      .click()
+  );
+  await page.waitForSelector(".adm-modal");
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-modal button")]
+      .find((button) => button.textContent.includes("تم الشحن"))
+      .click()
+  );
+  await page.waitForSelector(".adm-toast", { timeout: 15000 });
+
+  const data = await page.evaluate(async () => {
+    const res = await fetch("/api/admin/data");
+    return res.json();
+  });
+  assert.equal(data.orders[0].status, "تم الشحن", "status persisted to the db");
+  await closePage(page);
+});
+
+spec("تعديل الإعدادات بيحفظ وبيوصل للمتجر", async (browser) => {
+  const page = await open(browser, "/admin");
+  await page.waitForSelector('input[type="password"]', { timeout: 20000 });
+  await page.type('input[type="password"]', ADMIN_PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector(".adm-tabs", { timeout: 20000 });
+
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".adm-tab")]
+      .find((tab) => tab.textContent.includes("الإعدادات"))
+      .click()
+  );
+  await page.waitForSelector("input[type=number]");
+  await page.evaluate(() => {
+    const input = [...document.querySelectorAll("input[type=number]")][1];
+    const setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      "value"
+    ).set;
+    setter.call(input, "42");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.evaluate(() =>
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent.includes("حفظ الإعدادات"))
+      .click()
+  );
+  await page.waitForSelector(".adm-toast", { timeout: 15000 });
+
+  const settings = await page.evaluate(async () => {
+    const res = await fetch("/api/admin/data");
+    return (await res.json()).settings;
+  });
+  assert.equal(settings.shippingFee, 42);
   await closePage(page);
 });
 

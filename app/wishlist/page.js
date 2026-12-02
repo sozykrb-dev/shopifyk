@@ -4,12 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { useShop } from "@/components/ShopProvider";
 import ProductCard from "@/components/ProductCard";
-import { PRODUCTS, bestSellers } from "@/lib/data";
 import { HeartIcon, ArrowLeft } from "@/components/Icons";
 
 export default function WishlistPage() {
-  const { wishlist } = useShop();
-  const items = PRODUCTS.filter((p) => wishlist.includes(p.slug));
+  const { wishlist, products, bestSellers } = useShop();
+  const items = products.filter((p) => wishlist.includes(p.slug));
   const suggestions = bestSellers()
     .filter((p) => !wishlist.includes(p.slug))
     .slice(0, 4);

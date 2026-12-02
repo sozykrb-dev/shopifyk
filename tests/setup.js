@@ -2,8 +2,12 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
+const hasDom = typeof window !== "undefined";
+
 // jsdom does not implement these, and the shop provider touches them on mount
 beforeEach(() => {
+  if (!hasDom) return;
+
   window.localStorage.clear();
   window.scrollTo = vi.fn();
 
@@ -39,6 +43,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (!hasDom) return;
   cleanup();
   window.localStorage.clear();
 });

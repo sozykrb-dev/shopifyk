@@ -4,11 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { useShop } from "./ShopProvider";
 import { formatPrice, discountPercent } from "@/lib/utils";
-import { getBrand } from "@/lib/data";
 import { HeartIcon, StarIcon, BagIcon } from "./Icons";
 
 export default function ProductCard({ product }) {
-  const { addToCart, toggleWishlist, isWished, currency } = useShop();
+  const { addToCart, toggleWishlist, isWished, currency, getBrand } = useShop();
   const brand = getBrand(product.brand);
   const off = discountPercent(product.price, product.oldPrice);
   const wished = isWished(product.slug);

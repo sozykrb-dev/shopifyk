@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { onSale, brandColor } from "@/lib/data";
+import { getCatalog, onSaleOf } from "@/lib/store";
+import { brandColorIn } from "@/lib/data";
 import Listing from "@/components/Listing";
 
 export const metadata = {
@@ -7,8 +8,10 @@ export const metadata = {
   description: "أقوى عروض وخصومات الشنط من متاجر ماريمة الموثقة.",
 };
 
-export default function OffersPage() {
-  const products = onSale();
+export default async function OffersPage() {
+  const catalog = await getCatalog();
+  const products = onSaleOf(catalog.products);
+  const brandColor = (slug) => brandColorIn(catalog.brands, slug);
 
   return (
     <div className="page">

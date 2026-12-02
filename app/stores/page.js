@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { STORES, BRANDS, brandColor } from "@/lib/data";
+import { getCatalog } from "@/lib/store";
+import { brandColorIn } from "@/lib/data";
 import { LocationIcon, ClockIcon, PhoneIcon, ArrowLeft } from "@/components/Icons";
 
 export const metadata = {
@@ -7,8 +8,10 @@ export const metadata = {
   description: "فروع متاجر ماريمة في القاهرة والإسكندرية — المواعيد والعناوين.",
 };
 
-export default function StoresPage() {
-  const cities = [...new Set(STORES.map((s) => s.city))];
+export default async function StoresPage() {
+  const { stores, brands } = await getCatalog();
+  const brandColor = (slug) => brandColorIn(brands, slug);
+  const cities = [...new Set(stores.map((s) => s.city))];
 
   return (
     <div className="page">
@@ -23,14 +26,14 @@ export default function StoresPage() {
           <div>
             <h1>فروع المتاجر</h1>
             <p className="sub">
-              {STORES.length} فرع في {cities.length} محافظات — تقدر تروح تجربي الشنطة قبل ما تشتريها
+              {stores.length} فرع في {cities.length} محافظات — تقدر تروح تجربي الشنطة قبل ما تشتريها
             </p>
           </div>
         </div>
 
         <div className="store-grid">
-          {STORES.map((s) => {
-            const brand = BRANDS.find((b) => b.slug === s.brand);
+          {stores.map((s) => {
+            const brand = brands.find((b) => b.slug === s.brand);
             return (
               <div className="store-card" key={s.brand}>
                 <span className="pin">

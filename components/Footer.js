@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Logo from "./Logo";
-import { SITE, CATEGORIES, BRANDS } from "@/lib/data";
+import { SITE } from "@/lib/data";
+import { useShop } from "./ShopProvider";
 import {
   PhoneIcon,
   MailIcon,
@@ -12,6 +15,8 @@ import {
 } from "./Icons";
 
 export default function Footer() {
+  const { categories, brands } = useShop();
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -42,7 +47,7 @@ export default function Footer() {
           <div className="footer-col">
             <h4>تسوقي</h4>
             <div className="footer-links">
-              {CATEGORIES.slice(0, 6).map((c) => (
+              {categories.slice(0, 6).map((c) => (
                 <Link key={c.slug} href={`/category/${c.slug}`}>
                   {c.name}
                 </Link>
@@ -54,7 +59,7 @@ export default function Footer() {
           <div className="footer-col">
             <h4>المتاجر</h4>
             <div className="footer-links">
-              {BRANDS.slice(0, 6).map((b) => (
+              {brands.slice(0, 6).map((b) => (
                 <Link key={b.slug} href={`/brand/${b.slug}`}>
                   {b.name}
                 </Link>
@@ -113,6 +118,7 @@ export default function Footer() {
             <Link href="/help">الشروط والأحكام</Link>
             <Link href="/help">سياسة الخصوصية</Link>
             <Link href="/help">سياسة الاستبدال</Link>
+            <Link href="/admin">لوحة التحكم</Link>
           </div>
         </div>
       </div>

@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useShop } from "./ShopProvider";
-import { searchProducts, CATEGORIES, getBrand } from "@/lib/data";
 import { formatPrice } from "@/lib/utils";
 import { SearchIcon, CloseIcon, ArrowLeft } from "./Icons";
 
@@ -18,7 +17,8 @@ const POPULAR = [
 ];
 
 export default function SearchModal() {
-  const { searchOpen, setSearchOpen, currency } = useShop();
+  const { searchOpen, setSearchOpen, currency, searchProducts, categories, getBrand } =
+    useShop();
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const router = useRouter();
@@ -38,7 +38,10 @@ export default function SearchModal() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setSearchOpen]);
 
-  const results = useMemo(() => searchProducts(query).slice(0, 6), [query]);
+  const results = useMemo(
+    () => searchProducts(query).slice(0, 6),
+    [query, searchProducts]
+  );
 
   if (!searchOpen) return null;
 
@@ -88,7 +91,7 @@ export default function SearchModal() {
             </div>
             <div className="search-hint">تسوقي حسب الفئة</div>
             <div className="search-tags" style={{ paddingBottom: 22 }}>
-              {CATEGORIES.slice(0, 6).map((c) => (
+              {categories.slice(0, 6).map((c) => (
                 <Link
                   key={c.slug}
                   href={`/category/${c.slug}`}

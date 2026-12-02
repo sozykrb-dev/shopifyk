@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import ProductCard from "./ProductCard";
-import { PRODUCTS, bestSellers, newArrivals, onSale } from "@/lib/data";
 import { ArrowLeft } from "./Icons";
+import { useShop } from "./ShopProvider";
 
 const TABS = [
   { key: "best", label: "الأكثر مبيعًا" },
@@ -14,6 +14,7 @@ const TABS = [
 
 export default function HomeTabs() {
   const [tab, setTab] = useState("best");
+  const { products: allProducts, bestSellers, newArrivals, onSale } = useShop();
 
   const products =
     tab === "new"
@@ -61,7 +62,7 @@ export default function HomeTabs() {
 
         <div style={{ textAlign: "center", marginTop: 30 }}>
           <Link href={tab === "sale" ? "/offers" : "/search?q=شنط"} className="section-link">
-            عرض كل الشنط ({PRODUCTS.length})
+            عرض كل الشنط ({allProducts.length})
             <ArrowLeft size={15} />
           </Link>
         </div>

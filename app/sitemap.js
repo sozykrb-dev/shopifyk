@@ -1,8 +1,10 @@
-import { PRODUCTS, CATEGORIES, BRANDS } from "@/lib/data";
+import { getCatalog } from "@/lib/store";
 
 const BASE = "https://maryma.shop";
 
-export default function sitemap() {
+export default async function sitemap() {
+  const { products: allProducts, categories: allCategories, brands: allBrands } =
+    await getCatalog();
   const staticPages = [
     "",
     "/brands",
@@ -19,21 +21,21 @@ export default function sitemap() {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  const categories = CATEGORIES.map((c) => ({
+  const categories = allCategories.map((c) => ({
     url: `${BASE}/category/${c.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
-  const products = PRODUCTS.map((p) => ({
+  const products = allProducts.map((p) => ({
     url: `${BASE}/product/${p.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.9,
   }));
 
-  const brands = BRANDS.map((b) => ({
+  const brands = allBrands.map((b) => ({
     url: `${BASE}/brand/${b.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly",

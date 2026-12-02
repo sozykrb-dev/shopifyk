@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useShop } from "./ShopProvider";
-import { getBrand, getCategory } from "@/lib/data";
 import { formatPrice, discountPercent } from "@/lib/utils";
 import {
   StarIcon,
@@ -19,7 +18,8 @@ import {
 } from "./Icons";
 
 export default function ProductDetail({ product }) {
-  const { addToCart, toggleWishlist, isWished, currency } = useShop();
+  const { addToCart, toggleWishlist, isWished, currency, getBrand, getCategory } =
+    useShop();
   const [color, setColor] = useState(product.colors[0].name);
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);

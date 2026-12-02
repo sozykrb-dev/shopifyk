@@ -2,7 +2,8 @@ import Link from "next/link";
 import CategoryCard from "@/components/CategoryCard";
 import HomeTabs from "@/components/HomeTabs";
 import Newsletter from "@/components/Newsletter";
-import { CATEGORIES, BRANDS, brandColor, PRODUCTS, STORES } from "@/lib/data";
+import { getCatalog } from "@/lib/store";
+import { brandColorIn } from "@/lib/data";
 import JsonLd from "@/components/JsonLd";
 import {
   ArrowLeft,
@@ -48,8 +49,10 @@ const FEATURES = [
   },
 ];
 
-export default function HomePage() {
-  const homeCategories = CATEGORIES.filter((c) => c.home !== false);
+export default async function HomePage() {
+  const { products, brands, categories, stores } = await getCatalog();
+  const brandColor = (slug) => brandColorIn(brands, slug);
+  const homeCategories = categories.filter((c) => c.home !== false);
 
   const orgSchema = {
     "@context": "https://schema.org",
@@ -161,7 +164,7 @@ export default function HomePage() {
                 متاجر موثقة على ماريمة
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 4 }}>
-                {BRANDS.length} متجر مختار بعناية — جودة مضمونة وأسعار واضحة
+                {brands.length} متجر مختار بعناية — جودة مضمونة وأسعار واضحة
               </p>
             </div>
             <Link
@@ -175,7 +178,7 @@ export default function HomePage() {
           </div>
 
           <div className="brand-grid">
-            {BRANDS.map((b) => (
+            {brands.map((b) => (
               <Link key={b.slug} href={`/brand/${b.slug}`} className="brand-card">
                 <span
                   className="brand-mono"
@@ -231,13 +234,13 @@ export default function HomePage() {
               className="section-link"
               style={{ marginInlineStart: "auto" }}
             >
-              كل الفروع ({STORES.length})
+              كل الفروع ({stores.length})
               <ArrowLeft size={15} />
             </Link>
           </div>
           <div className="brand-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-            {STORES.slice(0, 4).map((s) => {
-              const brand = BRANDS.find((b) => b.slug === s.brand);
+            {stores.slice(0, 4).map((s) => {
+              const brand = brands.find((b) => b.slug === s.brand);
               return (
                 <Link key={s.brand} href={`/brand/${s.brand}`} className="brand-card">
                   <span
@@ -277,8 +280,8 @@ export default function HomePage() {
             }}
           >
             {[
-              { n: `${PRODUCTS.length * 25}+`, l: "شنطة متوفرة" },
-              { n: `${BRANDS.length}`, l: "متجر موثق" },
+              { n: `${products.length * 25}+`, l: "شنطة متوفرة" },
+              { n: `${brands.length}`, l: "متجر موثق" },
               { n: "٥٠٠+", l: "ماركة مصرية" },
               { n: "٤.٩/٥", l: "تقييم العملاء" },
             ].map((s) => (

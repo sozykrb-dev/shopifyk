@@ -19,12 +19,26 @@ export default function TrackPage() {
   const [result, setResult] = useState(null);
   const [searched, setSearched] = useState(false);
 
-  const search = (e) => {
+  const search = async (e) => {
     e.preventDefault();
-    const found = orders.find(
-      (o) => o.number.toLowerCase() === code.trim().toLowerCase()
-    );
-    setResult(found || null);
+    const wanted = code.trim().toLowerCase();
+    if (!wanted) return;
+
+    // instant answer from this browser, then ask the server (admin-visible orders)
+    const local = orders.find((o) => o.number.toLowerCase() === wanted);
+    if (local) {
+      setResult(local);
+      setSearched(true);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(code.trim())}`);
+      const json = await res.json();
+      setResult(res.ok ? json.order : null);
+    } catch {
+      setResult(null);
+    }
     setSearched(true);
   };
 

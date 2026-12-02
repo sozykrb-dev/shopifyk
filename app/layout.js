@@ -13,11 +13,8 @@ import "./globals.css";
 import "./pages.css";
 
 import { ShopProvider } from "@/components/ShopProvider";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CartDrawer from "@/components/CartDrawer";
-import SearchModal from "@/components/SearchModal";
-import Toast from "@/components/Toast";
+import StoreChrome from "@/components/StoreChrome";
+import { getCatalog } from "@/lib/store";
 
 export const metadata = {
   metadataBase: new URL("https://maryma.shop"),
@@ -53,17 +50,17 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+// catalog comes from data/db.json (admin-editable) so pages render per request
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }) {
+  const catalog = await getCatalog();
+
   return (
     <html lang="ar" dir="rtl">
       <body>
-        <ShopProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <CartDrawer />
-          <SearchModal />
-          <Toast />
+        <ShopProvider catalog={catalog}>
+          <StoreChrome>{children}</StoreChrome>
         </ShopProvider>
       </body>
     </html>

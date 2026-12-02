@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { useShop } from "@/components/ShopProvider";
 import { formatPrice } from "@/lib/utils";
-import { getBrand } from "@/lib/data";
 import {
   PlusIcon,
   MinusIcon,
@@ -24,6 +23,7 @@ export default function CartPage() {
     total,
     currency,
     freeShippingThreshold,
+    getBrand,
   } = useShop();
 
   const remaining = Math.max(0, freeShippingThreshold - subtotal);

@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, getCategory, productsByCategory } from "@/lib/data";
+import { getCatalog, productsInCategory } from "@/lib/store";
 import Listing from "@/components/Listing";
-
-export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const { categories } = await getCatalog();
+  const category = categories.find((c) => c.slug === slug);
   if (!category) return { title: "الفئة غير موجودة" };
   return {
     title: category.name,
@@ -19,10 +16,11 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const { products: allProducts, categories } = await getCatalog();
+  const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
-  const products = productsByCategory(slug);
+  const products = productsInCategory(allProducts, slug);
 
   return (
     <div className="page">
@@ -41,7 +39,7 @@ export default async function CategoryPage({ params }) {
             </p>
           </div>
           <div className="pill-tabs">
-            {CATEGORIES.filter((c) => c.slug !== slug)
+            {categories.filter((c) => c.slug !== slug)
               .slice(0, 4)
               .map((c) => (
                 <Link key={c.slug} href={`/category/${c.slug}`} className="pill-tab">

@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 
 describe("Footer", () => {
   it("lists every category, contact details and social links", () => {
-    render(<Footer />);
+    render(<ShopProvider><Footer /></ShopProvider>);
 
     // the "تسوقي" column lists the first six categories
     for (const category of CATEGORIES.slice(0, 6)) {
@@ -37,7 +37,7 @@ describe("Footer", () => {
   });
 
   it("links to the help, tracking and store pages", () => {
-    render(<Footer />);
+    render(<ShopProvider><Footer /></ShopProvider>);
     const hrefs = [...document.querySelectorAll(".site-footer a")].map((a) =>
       a.getAttribute("href")
     );

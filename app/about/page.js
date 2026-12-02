@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SITE, BRANDS, STORES } from "@/lib/data";
+import { SITE } from "@/lib/data";
+import { getCatalog } from "@/lib/store";
 import { ShieldIcon, TruckIcon, StarIcon, ArrowLeft } from "@/components/Icons";
 
 export const metadata = {
@@ -7,7 +8,9 @@ export const metadata = {
   description: "ماريمة — أكبر تجمع لمتاجر الشنط في مصر. قصتنا، ومهمتنا.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { brands, stores } = await getCatalog();
+
   return (
     <div className="page">
       <div className="container content-narrow">
@@ -47,7 +50,7 @@ export default function AboutPage() {
             </h1>
             <p style={{ color: "rgba(255,255,255,.82)", fontSize: 14, marginTop: 12, lineHeight: 1.9 }}>
               بدأت ماريمة من فكرة بسيطة: ليه تلفي على المحلات والبراندات واحد واحد؟
-              جمعنا {BRANDS.length} متجر موثق و{STORES.length} فرع في منصة واحدة.
+              جمعنا {brands.length} متجر موثق و{stores.length} فرع في منصة واحدة.
             </p>
           </div>
         </div>
@@ -85,7 +88,7 @@ export default function AboutPage() {
                 <ShieldIcon size={20} />
               </span>
               <div>
-                <h4>{BRANDS.length} متجر موثق</h4>
+                <h4>{brands.length} متجر موثق</h4>
                 <p>كل واحد اتقبل بعد مراجعة جودة كاملة.</p>
               </div>
             </div>

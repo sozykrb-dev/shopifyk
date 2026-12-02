@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { searchProducts, PRODUCTS, bestSellers } from "@/lib/data";
+import { getCatalog, searchIn, bestSellersOf } from "@/lib/store";
 import Listing from "@/components/Listing";
 
 export const metadata = {
@@ -9,7 +9,8 @@ export const metadata = {
 export default async function SearchPage({ searchParams }) {
   const { q = "" } = await searchParams;
   const query = String(q).trim();
-  const results = query ? searchProducts(query) : [];
+  const { products, brands, categories } = await getCatalog();
+  const results = query ? searchIn(products, brands, categories, query) : [];
 
   return (
     <div className="page">
@@ -28,13 +29,15 @@ export default async function SearchPage({ searchParams }) {
             <p className="sub">
               {query
                 ? `${results.length} منتج مطابق`
-                : `اتفرجي على ${PRODUCTS.length} شنطة من متاجر ماريمة`}
+                : `اتفرجي على ${products.length} شنطة من متاجر ماريمة`}
             </p>
           </div>
         </div>
 
         <Listing
-          products={query ? results : bestSellers().concat(PRODUCTS).slice(0, 40)}
+          products={
+            query ? results : bestSellersOf(products).concat(products).slice(0, 40)
+          }
           emptyText={`مفيش نتائج لـ «${query}»`}
         />
       </div>

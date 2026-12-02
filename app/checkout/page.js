@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useShop } from "@/components/ShopProvider";
 import { formatPrice } from "@/lib/utils";
-import { GOVERNORATES, FREE_SHIPPING_THRESHOLD } from "@/lib/data";
+import { GOVERNORATES } from "@/lib/data";
 import {
   CardIcon,
   TruckIcon,
@@ -36,7 +36,15 @@ const PAYMENTS = [
 ];
 
 export default function CheckoutPage() {
-  const { cartItems, subtotal, currency, placeOrder, clearCart } = useShop();
+  const {
+    cartItems,
+    subtotal,
+    currency,
+    placeOrder,
+    clearCart,
+    settings,
+    findCoupon,
+  } = useShop();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -54,7 +62,11 @@ export default function CheckoutPage() {
 
   const gov = GOVERNORATES.find((g) => g.name === form.governorate);
   const shipping =
-    subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : gov ? gov.fee : 60;
+    subtotal >= settings.freeShipping || subtotal === 0
+      ? 0
+      : gov
+      ? gov.fee
+      : settings.shippingFee;
   const discount = appliedCoupon ? Math.round(subtotal * appliedCoupon.value) : 0;
   const total = subtotal + shipping - discount;
 
@@ -62,10 +74,7 @@ export default function CheckoutPage() {
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const applyCoupon = () => {
-    const code = coupon.trim().toUpperCase();
-    if (code === "MARYMA20") setAppliedCoupon({ code, value: 0.2, label: "خصم ٢٠٪" });
-    else if (code === "WELCOME10") setAppliedCoupon({ code, value: 0.1, label: "خصم ١٠٪" });
-    else setAppliedCoupon(null);
+    setAppliedCoupon(findCoupon(coupon));
   };
 
   const validate = () => {

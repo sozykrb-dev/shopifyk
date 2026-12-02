@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import ProductCard from "./ProductCard";
-import { getBrand, ALL_COLORS } from "@/lib/data";
 import { formatPrice } from "@/lib/utils";
 import { useShop } from "./ShopProvider";
 import { FilterIcon, CloseIcon, CheckIcon } from "./Icons";
@@ -16,7 +15,7 @@ const SORTS = [
 ];
 
 export default function Listing({ products, emptyText = "مفيش نتائج مطابقة" }) {
-  const { currency } = useShop();
+  const { currency, getBrand, allColors } = useShop();
   const [brands, setBrands] = useState([]);
   const [colors, setColors] = useState([]);
   const [maxPrice, setMaxPrice] = useState("");
@@ -34,8 +33,8 @@ export default function Listing({ products, emptyText = "مفيش نتائج م�
 
   const colorOptions = useMemo(() => {
     const names = new Set(products.flatMap((p) => p.colors.map((c) => c.name)));
-    return ALL_COLORS.filter((c) => names.has(c.name));
-  }, [products]);
+    return allColors.filter((c) => names.has(c.name));
+  }, [products, allColors]);
 
   const toggle = (arr, setArr, value) =>
     setArr(arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);

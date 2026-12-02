@@ -9,3 +9,7 @@ dist/
 *.log
 .env*.local
 .vercel
+data/db.json
+data/*.tmp
+public/uploads/
+data/db.e2e.json

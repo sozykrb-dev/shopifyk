@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { useShop } from "./ShopProvider";
 import { CURRENCIES } from "@/lib/utils";
-import { CATEGORIES } from "@/lib/data";
 import {
   BagIcon,
   HeartIcon,
@@ -105,6 +104,7 @@ export default function Header() {
     setMenuOpen,
     menuOpen,
   } = useShop();
+  const { categories } = useShop();
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -267,7 +267,7 @@ export default function Header() {
                 gap: 8,
               }}
             >
-              {CATEGORIES.filter(
+              {categories.filter(
                 (c) => !["women", "men", "travel", "evening"].includes(c.slug)
               ).map((c) => (
                 <Link
