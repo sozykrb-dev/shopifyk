@@ -215,7 +215,9 @@ export default function Header() {
               onClick={() => setCartOpen(true)}
             >
               <BagIcon size={22} />
-              <span className="badge-count">{cartCount}</span>
+              {cartCount > 0 && (
+                <span className="badge-count">{cartCount}</span>
+              )}
             </button>
             <button
               type="button"

@@ -349,9 +349,9 @@ spec("الزيادة والحذف من داخل السلة", async (browser) => 
   await page.waitForSelector(".drawer .empty-state");
   assert.equal(await count(page, ".drawer .cart-item"), 0);
   assert.equal(
-    await text(page, ".site-header .badge-count"),
-    "0",
-    "cart badge resets when the cart is empty"
+    await count(page, ".site-header .badge-count"),
+    0,
+    "cart badge disappears when the cart is empty"
   );
   await closePage(page);
 });
